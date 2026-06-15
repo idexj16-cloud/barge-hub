@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>OFFWCOD & OFFWSD — Coordinator Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#07090f;--s1:#0f1520;--s2:#161e2e;--s3:#1c2740;
+  --border:#1e2d45;--border2:#253550;
+  --accent:#00c8f0;--offwcod:#f97316;--offwsd:#a855f7;
+  --green:#22c55e;--blue:#60a5fa;--purple:#c084fc;--slate:#94a3b8;
+  --red:#f87171;--yellow:#fbbf24;--orange:#fb923c;
+  --text:#e2e8f0;--muted:#64748b;--muted2:#475569;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans Arabic',sans-serif;min-height:100vh;font-size:14px;}
+input,select,textarea,button{font-family:inherit;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--s1);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+/* HEADER */
+header{background:linear-gradient(135deg,#07090f,#0c1525);border-bottom:1px solid var(--border);padding:18px 28px 14px;position:sticky;top:0;z-index:300;}
+.hrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.abadge{background:var(--accent);color:#000;font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;letter-spacing:1.5px;}
+.htitle h1{font-size:16px;font-weight:700;color:#fff;}
+.htitle p{font-size:11px;color:var(--muted);margin-top:1px;}
+.hstats{display:flex;gap:18px;margin-top:12px;flex-wrap:wrap;}
+.hstat{display:flex;flex-direction:column;}
+.hstat-v{font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:700;}
+.hstat-l{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;}
+
+/* TABS */
+.tabbar{display:flex;background:var(--s1);border-bottom:1px solid var(--border);overflow-x:auto;padding:0 28px;}
+.tab{padding:11px 18px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;border:none;border-bottom:3px solid transparent;background:none;white-space:nowrap;transition:all .2s;}
+.tab:hover{color:var(--text);}
+.tab.t0{border-bottom-color:var(--accent);color:var(--accent);}
+.tab.t1{border-bottom-color:var(--offwcod);color:var(--offwcod);}
+.tab.t2{border-bottom-color:var(--green);color:var(--green);}
+.tab.t3{border-bottom-color:var(--yellow);color:var(--yellow);}
+.tab.t4{border-bottom-color:#f472b6;color:#f472b6;}
+.tab.t5{border-bottom-color:var(--blue);color:var(--blue);}
+
+/* CONTROLS */
+.ctrlbar{padding:10px 28px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--s1);border-bottom:1px solid var(--border);}
+.sbox{flex:1;min-width:160px;background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:6px 12px;color:var(--text);font-size:13px;outline:none;}
+.sbox:focus{border-color:var(--accent);}
+.sbox::placeholder{color:var(--muted);}
+.fbtn{background:var(--bg);border:1px solid var(--border);color:var(--muted);padding:5px 12px;border-radius:7px;cursor:pointer;font-size:11px;transition:all .2s;white-space:nowrap;}
+.fbtn:hover{border-color:var(--accent);color:var(--accent);}
+.fbtn.active{background:var(--accent);border-color:var(--accent);color:#000;font-weight:700;}
+.prtbtn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:5px 12px;border-radius:7px;cursor:pointer;font-size:11px;margin-left:auto;}
+
+/* COMMON */
+.inp{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:6px 10px;color:var(--text);font-size:13px;outline:none;width:100%;}
+.inp:focus{border-color:var(--accent);}
+.sel{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:6px 10px;color:var(--text);font-size:12px;outline:none;cursor:pointer;width:100%;}
+.sel:focus{border-color:var(--accent);}
+.btn-pri{background:var(--accent);border:none;color:#000;padding:7px 16px;border-radius:7px;cursor:pointer;font-weight:700;font-size:12px;}
+.btn-sec{background:var(--s3);border:1px solid var(--border2);color:var(--text);padding:6px 13px;border-radius:7px;cursor:pointer;font-size:12px;}
+.btn-danger{background:transparent;border:1px solid var(--red);color:var(--red);padding:4px 9px;border-radius:6px;cursor:pointer;font-size:11px;}
+.btn-sm{padding:4px 10px;font-size:11px;border-radius:5px;border:1px solid var(--border2);background:var(--s2);color:var(--muted);cursor:pointer;}
+.btn-sm:hover{border-color:var(--accent);color:var(--accent);}
+
+.sec-lbl{display:flex;align-items:center;gap:10px;margin:18px 0 10px;}
+.sec-lbl h3{font-size:10px;text-transform:uppercase;letter-spacing:2px;font-weight:700;white-space:nowrap;}
+.sec-line{flex:1;height:1px;background:var(--border);}
+
+.flbl{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;display:none;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--s1);border:1px solid var(--border2);border-radius:12px;padding:22px;width:480px;max-width:96vw;max-height:90vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.6);}
+.modal h3{font-size:14px;font-weight:700;margin-bottom:14px;}
+.mrow{margin-bottom:11px;}
+.mgrid{display:grid;gap:10px;}
+.modal-actions{display:flex;gap:8px;margin-top:16px;justify-content:flex-end;}
+
+/* TOAST */
+.toast{position:fixed;bottom:18px;right:18px;background:#052e16;border:1px solid #166534;color:#4ade80;padding:8px 14px;border-radius:7px;font-size:12px;font-family:'IBM Plex Mono',monospace;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999;}
+.toast.show{opacity:1;}
+
+/* ── TAB 0: TASKS ── */
+#v0{padding:22px 28px;}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;}
+.tc{background:var(--s1);border:1px solid var(--border);border-radius:9px;padding:13px 15px;display:flex;gap:10px;align-items:flex-start;transition:all .18s;position:relative;overflow:hidden;}
+.tc::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--tc,var(--accent));border-radius:9px 0 0 9px;}
+.tc:hover{border-color:var(--tc,var(--accent));background:var(--s2);}
+.tnum{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:700;color:var(--tc,var(--accent));background:color-mix(in srgb,var(--tc,var(--accent)) 12%,transparent);border-radius:5px;padding:2px 6px;min-width:30px;text-align:center;flex-shrink:0;}
+.fbadge{font-size:9px;padding:2px 6px;border-radius:20px;font-family:'IBM Plex Mono',monospace;font-weight:700;}
+.fd{background:#052e16;color:#4ade80;border:1px solid #166534;}
+.fw{background:#172554;color:#60a5fa;border:1px solid #1e40af;}
+.fm{background:#3b1764;color:#c084fc;border:1px solid #6b21a8;}
+.fa{background:#1c1917;color:#a8a29e;border:1px solid #44403c;}
+.ttag{font-size:9px;padding:2px 5px;border-radius:20px;background:var(--s2);color:var(--muted);border:1px solid var(--border);font-family:'IBM Plex Mono',monospace;}
+
+/* ── TAB 1: BARGES ── */
+#v1{padding:22px 28px;display:none;}
+.org-hdr{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:9px;border:1px solid;margin-bottom:14px;}
+.org-hdr.cod{background:color-mix(in srgb,var(--offwcod) 8%,transparent);border-color:color-mix(in srgb,var(--offwcod) 30%,transparent);}
+.org-hdr.wsd{background:color-mix(in srgb,var(--offwsd) 8%,transparent);border-color:color-mix(in srgb,var(--offwsd) 30%,transparent);}
+.org-name{font-size:14px;font-weight:700;}
+.cod .org-name{color:var(--offwcod);}
+.wsd .org-name{color:var(--offwsd);}
+.org-cnt{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:700;}
+.cod .org-cnt{color:var(--offwcod);}
+.wsd .org-cnt{color:var(--offwsd);}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;}
+.bcard{background:var(--s1);border:1px solid var(--border);border-radius:9px;overflow:hidden;}
+.bcard:hover{border-color:var(--bc);}
+.bhdr{padding:11px 14px 9px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.bico{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.bname{font-size:13px;font-weight:700;}
+.bid{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);}
+.bbody{padding:10px 14px;}
+.brow{display:flex;align-items:center;gap:7px;margin-bottom:8px;}
+.blbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;min-width:36px;}
+.opill{flex:1;padding:4px 7px;border-radius:5px;border:1px solid var(--border);font-size:10px;font-weight:700;cursor:pointer;text-align:center;font-family:'IBM Plex Mono',monospace;transition:all .15s;background:var(--bg);color:var(--muted);}
+.opill.sc{background:color-mix(in srgb,var(--offwcod) 18%,transparent);border-color:var(--offwcod);color:var(--offwcod);}
+.opill.sw{background:color-mix(in srgb,var(--offwsd) 18%,transparent);border-color:var(--offwsd);color:var(--offwsd);}
+.add-form{background:var(--s1);border:1px dashed var(--border2);border-radius:9px;padding:16px;margin-bottom:8px;}
+.fgrid2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px;}
+
+/* ── TAB 2: DAILY REPORT ── */
+#v2{padding:22px 28px;display:none;}
+.rsumm{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:9px;margin-bottom:18px;}
+.rscard{background:var(--s1);border:1px solid var(--border);border-radius:8px;padding:11px 13px;}
+.rscard-v{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:700;}
+.rscard-l{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-top:2px;}
+.rentry{background:var(--s1);border:1px solid var(--border);border-radius:9px;margin-bottom:10px;overflow:hidden;}
+.rentry-hdr{display:flex;align-items:center;gap:9px;padding:11px 14px;border-bottom:1px solid var(--border);background:var(--s2);}
+.rentry-body{padding:13px 14px;}
+.rfields{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:9px;margin-bottom:10px;}
+.npt-sec{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:11px 13px;margin-top:5px;}
+.npt-row{display:grid;grid-template-columns:1fr 1fr 1fr 80px auto;gap:7px;align-items:end;margin-bottom:5px;}
+.add-npt{background:transparent;border:1px dashed var(--border2);color:var(--muted);padding:4px 9px;border-radius:5px;cursor:pointer;font-size:11px;width:100%;margin-top:3px;}
+.add-npt:hover{border-color:var(--red);color:var(--red);}
+
+/* ── TAB 3: ANNUAL PLAN ── */
+#v3{padding:22px 28px;display:none;}
+.plan-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:9px;}
+table.ptbl{border-collapse:collapse;width:100%;min-width:800px;}
+table.ptbl th{background:var(--s2);padding:8px 10px;font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);border-bottom:1px solid var(--border);white-space:nowrap;font-weight:600;}
+table.ptbl td{border-bottom:1px solid var(--border);padding:0;vertical-align:top;}
+table.ptbl tr:last-child td{border-bottom:none;}
+.pbn{padding:9px 12px;background:var(--s1);font-weight:700;font-size:12px;white-space:nowrap;border-right:1px solid var(--border);position:sticky;left:0;z-index:2;}
+.popill{display:inline-block;font-size:9px;font-family:'IBM Plex Mono',monospace;padding:1px 5px;border-radius:3px;margin-top:2px;font-weight:700;}
+.popill.cod{background:color-mix(in srgb,var(--offwcod) 15%,transparent);color:var(--offwcod);}
+.popill.wsd{background:color-mix(in srgb,var(--offwsd) 15%,transparent);color:var(--offwsd);}
+.pcell{padding:3px;}
+.pci{background:var(--s2);border-radius:5px;padding:4px 6px;min-height:48px;cursor:pointer;transition:background .15s;position:relative;}
+.pci:hover{background:var(--s3);}
+.pci.has{border-left:2px solid var(--accent);}
+.pci.nf{border-left-color:var(--red);}
+.pf-lbl{font-size:9px;color:var(--accent);font-weight:700;font-family:'IBM Plex Mono',monospace;}
+.pop-lbl{font-size:10px;color:var(--text);margin-top:1px;line-height:1.3;}
+.pnpt{position:absolute;top:3px;right:4px;font-size:9px;color:var(--red);font-family:'IBM Plex Mono',monospace;font-weight:700;}
+
+/* ── TAB 4: WELL PLAN ── */
+#v4{padding:22px 28px;display:none;}
+.wp-barge-sel{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px;}
+.wp-barge-btn{padding:6px 14px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--muted);cursor:pointer;font-size:12px;font-weight:600;transition:all .2s;}
+.wp-barge-btn:hover{border-color:var(--accent);color:var(--accent);}
+.wp-barge-btn.active{background:var(--accent);border-color:var(--accent);color:#000;}
+
+/* Platform block */
+.pf-block{background:var(--s1);border:1px solid var(--border);border-radius:10px;margin-bottom:14px;overflow:hidden;}
+.pf-hdr{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--border);background:var(--s2);}
+.pf-name{font-weight:700;font-size:14px;}
+.pf-field{font-family:'IBM Plex Mono',monospace;font-size:10px;padding:2px 7px;border-radius:4px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);}
+.pf-comment{font-size:11px;color:var(--muted);font-style:italic;margin-left:8px;}
+.pf-actions{margin-left:auto;display:flex;gap:6px;}
+
+/* Well table */
+.well-tbl-wrap{overflow-x:auto;}
+table.wtbl{border-collapse:collapse;width:100%;}
+table.wtbl th{background:var(--s2);padding:7px 11px;font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:600;white-space:nowrap;border-bottom:1px solid var(--border);}
+table.wtbl td{padding:6px 11px;border-bottom:1px solid var(--border);font-size:12px;vertical-align:middle;}
+table.wtbl tr:last-child td{border-bottom:none;}
+table.wtbl tr:hover td{background:var(--s2);}
+.w-color-dot{width:12px;height:12px;border-radius:3px;display:inline-block;cursor:pointer;border:1px solid rgba(255,255,255,.15);}
+.w-kpi{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:700;}
+.w-type-badge{font-size:10px;padding:2px 7px;border-radius:4px;font-family:'IBM Plex Mono',monospace;font-weight:600;}
+.w-type-inv{background:#052e16;color:#4ade80;border:1px solid #166534;}
+.w-type-noninv{background:#172554;color:#60a5fa;border:1px solid #1e40af;}
+.w-type-sup{background:#3b1764;color:#c084fc;border:1px solid #6b21a8;}
+.w-comment{font-size:11px;color:var(--muted);font-style:italic;}
+.add-pf-btn{display:flex;align-items:center;gap:8px;padding:12px 14px;border-top:1px solid var(--border);cursor:pointer;color:var(--muted);font-size:12px;background:transparent;width:100%;border-radius:0;transition:all .2s;border-left:none;border-right:none;border-bottom:none;}
+.add-pf-btn:hover{color:var(--accent);background:var(--s2);}
+
+/* COLOR PICKER ROW */
+.color-opts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+.color-opt{width:22px;height:22px;border-radius:5px;cursor:pointer;border:2px solid transparent;transition:all .15s;}
+.color-opt:hover,.color-opt.sel{border-color:#fff;transform:scale(1.15);}
+
+/* ── TAB 5: HEADCOUNT ── */
+#v5{padding:22px 28px;display:none;}
+.hc-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px;}
+.hc-month-btn{padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--muted);cursor:pointer;font-size:11px;font-family:'IBM Plex Mono',monospace;transition:all .2s;}
+.hc-month-btn:hover{border-color:var(--blue);color:var(--blue);}
+.hc-month-btn.active{background:var(--blue);border-color:var(--blue);color:#000;font-weight:700;}
+
+.hc-summary{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:9px;margin-bottom:18px;}
+.hcs{background:var(--s1);border:1px solid var(--border);border-radius:8px;padding:10px 12px;}
+.hcs-v{font-family:'IBM Plex Mono',monospace;font-size:19px;font-weight:700;}
+.hcs-l{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-top:2px;}
+
+.hc-barge{background:var(--s1);border:1px solid var(--border);border-radius:9px;margin-bottom:10px;overflow:hidden;}
+.hc-barge-hdr{display:flex;align-items:center;gap:9px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--s2);}
+.hc-barge-body{padding:13px 14px;}
+.hc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:10px;}
+.hc-cat{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:10px;}
+.hc-cat-title{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px;font-weight:600;}
+.hc-person-row{display:flex;gap:6px;align-items:center;margin-bottom:5px;}
+.hc-person-name{flex:1;}
+.hc-person-role{width:100px;}
+.hc-total-row{display:flex;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--border);margin-top:4px;}
+.hc-total-lbl{font-size:11px;color:var(--muted);}
+.hc-total-v{font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:700;}
+
+/* Access control banner */
+.access-banner{background:color-mix(in srgb,var(--yellow) 8%,transparent);border:1px solid color-mix(in srgb,var(--yellow) 30%,transparent);border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:12px;}
+
+footer{text-align:center;padding:18px;color:var(--muted2);font-size:11px;border-top:1px solid var(--border);margin-top:16px;}
+
+@media(max-width:600px){
+  header,.tabbar,.ctrlbar,#v0,#v1,#v2,#v3,#v4,#v5{padding-left:12px;padding-right:12px;}
+  .tgrid,.bgrid{grid-template-columns:1fr;}
+  .npt-row{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hrow">
+    <span class="abadge">ARAMCO</span>
+    <div class="htitle">
+      <h1>OFFWCOD & OFFWSD — Coordinator Hub</h1>
+      <p>Northern Area Well Completion Operations · <span id="hBCnt">9</span> Barges</p>
+    </div>
+  </div>
+  <div class="hstats">
+    <div class="hstat"><span class="hstat-v" style="color:var(--accent)"  id="hTot">28</span><span class="hstat-l">Tasks</span></div>
+    <div class="hstat"><span class="hstat-v" style="color:var(--green)"   id="hDay">7</span><span class="hstat-l">Daily</span></div>
+    <div class="hstat"><span class="hstat-v" style="color:var(--offwcod)" id="hCOD">5</span><span class="hstat-l">OFFWCOD</span></div>
+    <div class="hstat"><span class="hstat-v" style="color:var(--offwsd)"  id="hWSD">4</span><span class="hstat-l">OFFWSD</span></div>
+    <div class="hstat"><span class="hstat-v" style="color:var(--red)"     id="hNPT">0h</span><span class="hstat-l">NPT Today</span></div>
+    <div class="hstat"><span class="hstat-v" style="color:#f472b6"        id="hWells">0</span><span class="hstat-l">Wells Planned</span></div>
+    <div class="hstat"><span class="hstat-v" style="color:var(--blue)"    id="hHC">0</span><span class="hstat-l">Headcount</span></div>
+  </div>
+</header>
+
+<div class="tabbar">
+  <button class="tab t0" id="tab0" onclick="switchTab(0)">📋 Tasks</button>
+  <button class="tab"    id="tab1" onclick="switchTab(1)">🚢 Barges</button>
+  <button class="tab"    id="tab2" onclick="switchTab(2)">📊 Daily Report</button>
+  <button class="tab"    id="tab3" onclick="switchTab(3)">📅 Annual Plan</button>
+  <button class="tab"    id="tab4" onclick="switchTab(4)">🛢 Well Plan</button>
+  <button class="tab"    id="tab5" onclick="switchTab(5)">👥 Headcount</button>
+</div>
+
+<div class="ctrlbar" id="ctrl0">
+  <input class="sbox" type="text" id="srch" placeholder="🔍  Search tasks..."/>
+  <button class="fbtn active" data-f="all">All</button>
+  <button class="fbtn" data-f="daily">Daily</button>
+  <button class="fbtn" data-f="weekly">Weekly</button>
+  <button class="fbtn" data-f="monthly">Monthly</button>
+  <button class="fbtn" data-f="asneeded">As Needed</button>
+  <button class="fbtn" data-f="reporting">Reporting</button>
+  <button class="fbtn" data-f="coordination">Coordination</button>
+  <button class="fbtn" data-f="tracking">Tracking</button>
+  <button class="prtbtn" onclick="window.print()">🖨 Print</button>
+</div>
+
+<!-- VIEWS -->
+<div id="v0"></div>
+<div id="v1"></div>
+<div id="v2"></div>
+<div id="v3"></div>
+<div id="v4"></div>
+<div id="v5"></div>
+
+<!-- MODALS -->
+<!-- Plan cell modal -->
+<div class="modal-overlay" id="mPlan">
+  <div class="modal">
+    <h3 id="mPlanTitle" style="color:var(--yellow)">Edit Week Plan</h3>
+    <div class="mrow"><label class="flbl">Field</label><select class="sel" id="mPField"></select></div>
+    <div class="mrow"><label class="flbl">Planned Operation</label><input class="inp" id="mPOp" placeholder="e.g. Tubing Hanger Installation"/></div>
+    <div class="mrow"><label class="flbl">Expected Start</label><input type="date" class="inp" id="mPDate"/></div>
+    <div class="mrow"><label class="flbl">Notes</label><textarea class="inp" id="mPNotes" rows="2"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-danger" onclick="clearPlanCell()">Clear</button>
+      <button class="btn-sec" onclick="closeModal('mPlan')">Cancel</button>
+      <button class="btn-pri" onclick="savePlanCell()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Well modal -->
+<div class="modal-overlay" id="mWell">
+  <div class="modal">
+    <h3 id="mWellTitle" style="color:#f472b6">Well Entry</h3>
+    <div class="mgrid" style="grid-template-columns:1fr 1fr">
+      <div class="mrow"><label class="flbl">Well #</label><input class="inp" id="mWNum" placeholder="e.g. 962"/></div>
+      <div class="mrow"><label class="flbl">Job</label><input class="inp" id="mWJob" placeholder="e.g. PLUG SET"/></div>
+    </div>
+    <div class="mgrid" style="grid-template-columns:1fr 1fr">
+      <div class="mrow"><label class="flbl">Type</label>
+        <select class="sel" id="mWType">
+          <option value="Support">Support</option>
+          <option value="Invoice">Invoice</option>
+          <option value="Non invoice">Non invoice</option>
+          <option value="Q1 R + Invoice">Q1 R + Invoice</option>
+        </select>
+      </div>
+      <div class="mrow"><label class="flbl">KPI (days)</label><input class="inp" type="number" step="0.5" min="0" id="mWKPI" placeholder="e.g. 1"/></div>
+    </div>
+    <div class="mrow"><label class="flbl">Status Color</label>
+      <div class="color-opts" id="colorOpts"></div>
+    </div>
+    <div class="mrow"><label class="flbl">Comment on this well</label><textarea class="inp" id="mWComment" rows="2" placeholder="Any remarks..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-danger" id="mWellDel" onclick="deleteWell()">Delete</button>
+      <button class="btn-sec" onclick="closeModal('mWell')">Cancel</button>
+      <button class="btn-pri" onclick="saveWell()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Platform modal -->
+<div class="modal-overlay" id="mPF">
+  <div class="modal">
+    <h3 id="mPFTitle" style="color:#f472b6">Platform</h3>
+    <div class="mrow"><label class="flbl">Platform Name</label><input class="inp" id="mPFName" placeholder="e.g. SFNY-920/929"/></div>
+    <div class="mrow"><label class="flbl">Field</label><select class="sel" id="mPFField"></select></div>
+    <div class="mrow"><label class="flbl">Status Color</label><div class="color-opts" id="pfColorOpts"></div></div>
+    <div class="mrow"><label class="flbl">Comment on this platform</label><textarea class="inp" id="mPFComment" rows="2" placeholder="Platform-level remarks..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-danger" id="mPFDel" onclick="deletePF()">Delete</button>
+      <button class="btn-sec" onclick="closeModal('mPF')">Cancel</button>
+      <button class="btn-pri" onclick="savePF()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Headcount person modal -->
+<div class="modal-overlay" id="mPerson">
+  <div class="modal">
+    <h3 style="color:var(--blue)">Add / Edit Person</h3>
+    <div class="mrow"><label class="flbl">Full Name</label><input class="inp" id="mPName" placeholder="e.g. Ahmed Al-Qahtani"/></div>
+    <div class="mgrid" style="grid-template-columns:1fr 1fr">
+      <div class="mrow"><label class="flbl">Category</label>
+        <select class="sel" id="mPCat">
+          <option value="aramco">Aramco</option>
+          <option value="marine">Marine</option>
+          <option value="service">Service Company</option>
+        </select>
+      </div>
+      <div class="mrow"><label class="flbl">Role / Position</label><input class="inp" id="mPRole" placeholder="e.g. Foreman"/></div>
+    </div>
+    <div class="mrow"><label class="flbl">Company (if service)</label><input class="inp" id="mPCompany" placeholder="e.g. SLB"/></div>
+    <div class="modal-actions">
+      <button class="btn-danger" id="mPersonDel" onclick="deletePerson()">Delete</button>
+      <button class="btn-sec" onclick="closeModal('mPerson')">Cancel</button>
+      <button class="btn-pri" onclick="savePerson()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<footer>2026 Saudi Aramco &nbsp;|&nbsp; Company General Use &nbsp;|&nbsp; NAWCOD · Northern Area</footer>
+
+<script>
+// ═══════════════ CONSTANTS ═══════════════
+const FIELDS_LIST=["—","SFNY","BRRI","ZULF","ABSF","HSBH","ARBI","MARJ","QATF","HRDN","ABQQ","NRYD","SRFN","MNIF","KHRS"];
+const NPT_REASONS=["—","Equipment Failure","Weather Downtime","Waiting on Materials","Waiting on Orders","Crew Change Delay","Communication Failure","V-SAT Issue","Vessel Repositioning","Inspection","Safety Stop","Other"];
+const WELL_COLORS=["#ef4444","#f97316","#eab308","#22c55e","#3b82f6","#a855f7","#ec4899","#94a3b8"];
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const TAB_NAMES=["t0","t1","t2","t3","t4","t5"];
+
+// TASKS DATA
+const TASKS=[
+  {id:1,text:"Calculate and process Non-Productive Time (NPT) monthly to initiate official letter for field services for better KPI operation process.",freq:"monthly",tags:["NPT","KPI","Field Services","Reporting"]},
+  {id:2,text:"Maintain & distribute daily offshore barge's plan with the weekly new version plan by communicating with offshore barges, planners, engineers, Marine, and service companies.",freq:"daily",tags:["Planning","Coordination","Marine"]},
+  {id:3,text:"Provide two WhatsApp offshore barges updates (day and night shift) for Shift Managers, Assist Managers and managers.",freq:"daily",tags:["Communication","Shifts","Reporting"]},
+  {id:4,text:"Prepare and provide a daily manager highlight: Operational barges, Foreman list, barge's current field, Field services REP, pipe fitter, wireline units, Greasing, Flushing & WIWA pumps, service companies & headcount.",freq:"daily",tags:["Reporting","Manager Highlight","Headcount"]},
+  {id:5,text:"Prepare and provide a daily OFFWCOD & OFFWSD morning summary report: Barge fields & Back Pressure activities, activities summary and plan, Invoice/non-invoice jobs, Problematic wells list.",freq:"daily",tags:["Reporting","Morning Summary","Invoice","Wells"]},
+  {id:6,text:"Review, correct & distribute offshore barge's daily morning reports to OFFWCOD & OFFWSD Asst/Managers, OE & Compliance, NAWCOD Director, WCOD Engineering Support Unit, Foremen, Shift Managers & Secretaries.",freq:"daily",tags:["Reporting","Distribution","QC"]},
+  {id:7,text:"Distribute offshore barge's High-Risk activities during weekends and holidays to offshore barges (once requested by OFFWCOD & OFFWSD Managers & Shift Manager).",freq:"asneeded",tags:["HSE","High-Risk","Safety"]},
+  {id:8,text:"Collect & provide the barge's Monthly Water Consumption Data to OE & Compliance Group.",freq:"monthly",tags:["OE","Compliance","Water Consumption"]},
+  {id:9,text:"Review all vessels' operational PE dashboard morning reports & upload them on E-cabinet system.",freq:"daily",tags:["PE Dashboard","E-cabinet","Tracking"]},
+  {id:10,text:"Arrange & create via NAWCOD ISA V-SAT installation/relocation requests for OFFWCOD & OFFWSD barges.",freq:"asneeded",tags:["V-SAT","IT","ISA"]},
+  {id:11,text:"Initiate services companies peer review requests, and arrange for the service company replacement crew and equipment on WCOD Engineering Support Unit Aramco Sharek Site.",freq:"asneeded",tags:["Peer Review","Service Companies","Sharek"]},
+  {id:12,text:"Review & distribute well information to OFFWCOD & OFFWSD barges: Well history, Tubing plot, well cross section, Devotion survey, Drilling reports, Job programs & Previous reports.",freq:"asneeded",tags:["Well Data","Drilling","Distribution"]},
+  {id:13,text:"Prepare and provide OFFWCOD & OFFWSD weekly highlight to WCOD Engineering Support Unit: Major Accomplishments, Items of Interest, HSSE.",freq:"weekly",tags:["Weekly Highlight","HSSE","Reporting"]},
+  {id:14,text:"Review & prioritize marine requests weekly and share with Hydrographic Survey Unit (HSU).",freq:"weekly",tags:["Marine","HSU","Coordination"]},
+  {id:15,text:"Fill up HSU & Diving tracking list sheet.",freq:"asneeded",tags:["HSU","Diving","Tracking"]},
+  {id:16,text:"Fill up offshore vessels reports once requested due to communication failure.",freq:"asneeded",tags:["Communication Failure","Vessels"]},
+  {id:17,text:"Effective communication with barges & V-SAT group during communication failure.",freq:"asneeded",tags:["Communication Failure","V-SAT","Contingency"]},
+  {id:18,text:"Train & develop assigned offshore employees to have a full picture of all barge activities for better knowledge transfer and operation improvement.",freq:"asneeded",tags:["Training","Knowledge Transfer","Development"]},
+  {id:19,text:"Fill up TRSSSV Converted wells tracking list — monitors converted wells history as operational reference, to avoid being flagged beyond KPI.",freq:"asneeded",tags:["TRSSSV","Tracking","KPI","Wells"]},
+  {id:20,text:"Update and track OFFWCOD & OFFWSD Weekly Locked-Up Potential List plan with management, after received from field production engineer.",freq:"weekly",tags:["Locked-Up Potential","Tracking","Planning"]},
+  {id:21,text:"Update the problematic wells list and ensure it is shared with relevant operation participants, Field Production Engineers and Field Services staff.",freq:"asneeded",tags:["Problematic Wells","Coordination","Issue Resolution"]},
+  {id:22,text:"Update managers & director turnover notes once requested: barge's current status, field locations, assigned service companies, invoice & non-invoice completion.",freq:"asneeded",tags:["Turnover","Status Update","Director"]},
+  {id:23,text:"Report and follow up on UPAD disastrous mistakes & drilling reports to be corrected on the system.",freq:"asneeded",tags:["UPAD","Drilling","Risk","Follow-up"]},
+  {id:24,text:"Arrange & coordinate drop-in requests: Setting tubing isolation plugs & Installing BPV as second barrier for safe rig approach — to avoid unnecessary rig standby cost.",freq:"asneeded",tags:["Drop-in Requests","BPV","Rig"]},
+  {id:25,text:"Arrange & coordinate OFFWCOD & OFFWSD barges supporting NAGPD operation at HSBH & ARBI fields; create marine rig move master request once requested.",freq:"asneeded",tags:["NAGPD","HSBH","ARBI","Marine"]},
+  {id:26,text:"Collect & provide the monthly offshore barge's employees headcount list to OE & Compliance Group.",freq:"monthly",tags:["Headcount","OE","Compliance"]},
+  {id:27,text:"Collect & record daily barge's operational reports & track them on sheet — main data source for planners, WCOD Engineering Support Unit, Field Production Engineer & Field Services. Includes: NAWCOD operational time, NPT, marine operational time, operation services provider.",freq:"daily",tags:["Data Tracking","NPT","Operational Time","Master Sheet"]},
+  {id:28,text:"Provide daily OFFWCOD & OFFWSD barges report for Shift Managers.",freq:"daily",tags:["Daily Report","Shift Managers","Reporting"]}
+];
+
+// ═══════════════ STATE ═══════════════
+let barges   = JSON.parse(localStorage.getItem("hub_barges")   || "null") || [
+  {id:"JANA-506",org:"OFFWCOD",field:"SFNY",icon:"🚢"},
+  {id:"GMS SHARQI 5603",org:"OFFWCOD",field:"BRRI",icon:"⛵"},
+  {id:"ATCO KHADIJAH",org:"OFFWCOD",field:"ZULF",icon:"🛳"},
+  {id:"JANA-509",org:"OFFWCOD",field:"ABSF",icon:"🚢"},
+  {id:"ZAMIL LB-5",org:"OFFWCOD",field:"SFNY",icon:"⚓"},
+  {id:"ZAMIL LB-6",org:"OFFWSD",field:"BRRI",icon:"⚓"},
+  {id:"JANA-507",org:"OFFWSD",field:"ZULF",icon:"🚢"},
+  {id:"ZAMIL LB-1",org:"OFFWSD",field:"ABSF",icon:"⚓"},
+  {id:"JANA-508",org:"OFFWSD",field:"SFNY",icon:"🚢"}
+];
+let reports  = JSON.parse(localStorage.getItem("hub_reports")  || "{}");
+let annPlan  = JSON.parse(localStorage.getItem("hub_annplan")  || "{}");
+// wellPlan: {bargeId: [{pfName,pfField,pfColor,pfComment,wells:[{num,job,type,kpi,color,comment}]}]}
+let wellPlan = JSON.parse(localStorage.getItem("hub_wellplan") || "{}");
+// headcount: {month: {bargeId: {aramco:[{name,role}], marine:[...], service:[{name,role,company}]}}}
+let headcount= JSON.parse(localStorage.getItem("hub_hc")       || "{}");
+
+// Access control (simple PIN-based)
+let accessLevel = localStorage.getItem("hub_access") || "limited"; // "limited" or "full"
+const MANAGER_PIN = "1234"; // changeable
+
+function saveAll(){
+  localStorage.setItem("hub_barges",   JSON.stringify(barges));
+  localStorage.setItem("hub_reports",  JSON.stringify(reports));
+  localStorage.setItem("hub_annplan",  JSON.stringify(annPlan));
+  localStorage.setItem("hub_wellplan", JSON.stringify(wellPlan));
+  localStorage.setItem("hub_hc",       JSON.stringify(headcount));
+  toast("✓ Saved");
+  updateHeader();
+}
+function toast(msg="✓ Saved"){
+  const t=document.getElementById("toast");
+  t.textContent=msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),2000);
+}
+function updateHeader(){
+  document.getElementById("hBCnt").textContent=barges.length;
+  document.getElementById("hCOD").textContent=barges.filter(b=>b.org==="OFFWCOD").length;
+  document.getElementById("hWSD").textContent=barges.filter(b=>b.org==="OFFWSD").length;
+  // wells count
+  let wc=0;
+  barges.forEach(b=>{
+    const pfs=wellPlan[b.id]||[];
+    pfs.forEach(p=>wc+=p.wells.length);
+  });
+  document.getElementById("hWells").textContent=wc;
+  // headcount this month
+  const m=new Date().getMonth();
+  const mk=`${new Date().getFullYear()}-${m}`;
+  let hc=0;
+  barges.forEach(b=>{
+    const d=headcount[mk]&&headcount[mk][b.id];
+    if(d){hc+=(d.aramco||[]).length+(d.marine||[]).length+(d.service||[]).length;}
+  });
+  document.getElementById("hHC").textContent=hc;
+}
+
+// ═══════════════ HELPERS ═══════════════
+function fOpts(sel="—"){return FIELDS_LIST.map(f=>`<option value="${f}"${f===sel?" selected":""}>${f==="—"?"— No Field —":f}</option>`).join("");}
+function today(){return new Date().toISOString().slice(0,10);}
+function parseH(s){if(!s)return 0;const[h,m]=(s||"0:0").split(":").map(Number);return (h||0)+(m||0)/60;}
+function calcNPT(entries){
+  return (entries||[]).reduce((t,e)=>{
+    if(e.manual!=null&&e.manual!=="") return t+(parseFloat(e.manual)||0);
+    const f=parseH(e.from),to=parseH(e.to);
+    return t+(to>=f?to-f:(24-f+to));
+  },0);
+}
+function fmtH(h){return h.toFixed(1)+"h";}
+function closeModal(id){document.getElementById(id).classList.remove("open");}
+
+// Color swatch builder
+function buildColorSwatches(containerId, current, onSelect){
+  const el=document.getElementById(containerId);
+  el.innerHTML=WELL_COLORS.map(c=>`<div class="color-opt${c===current?" sel":""}" style="background:${c}" onclick="(${onSelect.toString()})('${c}',this)"></div>`).join("");
+}
+
+// ═══════════════ TAB SWITCH ═══════════════
+let activeTab=0;
+function switchTab(n){
+  activeTab=n;
+  for(let i=0;i<6;i++){
+    document.getElementById("v"+i).style.display=i===n?(n===0?"":"block"):"none";
+    const tb=document.getElementById("tab"+i);
+    tb.className="tab"+(i===n?" "+TAB_NAMES[i]:"");
+  }
+  document.getElementById("ctrl0").style.display=n===0?"":"none";
+  if(n===1) renderBarges();
+  if(n===2) renderReport();
+  if(n===3) renderAnnPlan();
+  if(n===4) renderWellPlan();
+  if(n===5) renderHeadcount();
+}
+
+// ═══════════════ TAB 0: TASKS ═══════════════
+const FC={"daily":"#22c55e","weekly":"#60a5fa","monthly":"#a855f7","asneeded":"#94a3b8"};
+const FL={"daily":"DAILY","weekly":"WEEKLY","monthly":"MONTHLY","asneeded":"AS NEEDED"};
+const FCLS={"daily":"fd","weekly":"fw","monthly":"fm","asneeded":"fa"};
+const FORD=["daily","weekly","monthly","asneeded"];
+const FN={"daily":"Daily Tasks","weekly":"Weekly Tasks","monthly":"Monthly Tasks","asneeded":"As Needed"};
+const CTAGS={reporting:["Reporting","Morning Summary","Weekly Highlight","Daily Report","Manager Highlight","Distribution"],coordination:["Coordination","Communication","Marine","Service Companies","Crew","Training","Peer Review"],tracking:["Tracking","NPT","KPI","Data Tracking","Master Sheet","Follow-up","TRSSSV"]};
+let activeF="all";
+
+function renderTasks(){
+  const v=document.getElementById("v0");
+  const srch=document.getElementById("srch").value.toLowerCase();
+  const isCat=["reporting","coordination","tracking"].includes(activeF);
+  let html="",vis=0;
+  const wrap=(inner)=>`<div style="padding:22px 28px">${inner}</div>`;
+  let inner="";
+  if(isCat){
+    inner+='<div class="tgrid">';
+    TASKS.forEach(t=>{
+      if(!t.tags.some(g=>CTAGS[activeF]&&CTAGS[activeF].includes(g))) return;
+      if(srch&&!t.text.toLowerCase().includes(srch)&&!t.tags.some(g=>g.toLowerCase().includes(srch))) return;
+      vis++;inner+=tCard(t);
+    });
+    if(!vis)inner+='<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)">No tasks match.</div>';
+    inner+='</div>';
+  } else {
+    FORD.forEach(freq=>{
+      if(activeF!=="all"&&activeF!==freq) return;
+      const ft=TASKS.filter(t=>{
+        if(t.freq!==freq) return false;
+        if(srch&&!t.text.toLowerCase().includes(srch)&&!t.tags.some(g=>g.toLowerCase().includes(srch))) return false;
+        return true;
+      });
+      if(!ft.length) return;
+      inner+=`<div class="sec-lbl"><div class="sec-line"></div><h3 style="color:${FC[freq]}">${FN[freq]}</h3><div class="sec-line"></div></div><div class="tgrid">`;
+      ft.forEach(t=>{vis++;inner+=tCard(t);});
+      inner+='</div>';
+    });
+    if(!vis)inner+='<div style="text-align:center;padding:40px;color:var(--muted)">No tasks match.</div>';
+  }
+  v.innerHTML=wrap(inner);
+}
+function tCard(t){
+  return `<div class="tc" style="--tc:${FC[t.freq]}">
+    <div class="tnum">#${String(t.id).padStart(2,"0")}</div>
+    <div style="flex:1">
+      <div style="display:flex;gap:5px;margin-bottom:6px"><span class="fbadge ${FCLS[t.freq]}">${FL[t.freq]}</span></div>
+      <div style="font-size:13px;line-height:1.6">${t.text}</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:7px">${t.tags.map(g=>`<span class="ttag">${g}</span>`).join("")}</div>
+    </div>
+  </div>`;
+}
+document.querySelectorAll(".fbtn").forEach(b=>{
+  b.addEventListener("click",()=>{
+    document.querySelectorAll(".fbtn").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active"); activeF=b.dataset.f; renderTasks();
+  });
+});
+let st; document.getElementById("srch").addEventListener("input",()=>{clearTimeout(st);st=setTimeout(renderTasks,160);});
+
+// ═══════════════ TAB 1: BARGES ═══════════════
+function renderBarges(){
+  updateHeader();
+  const cod=barges.filter(b=>b.org==="OFFWCOD"), wsd=barges.filter(b=>b.org==="OFFWSD");
+  let html=`<div>
+    <div class="sec-lbl"><div class="sec-line"></div><h3 style="color:var(--accent)">Add New Barge</h3><div class="sec-line"></div></div>
+    <div class="add-form">
+      <div class="fgrid2">
+        <div><label class="flbl">Barge Name</label><input class="inp" id="nb-n" placeholder="e.g. JANA-510"/></div>
+        <div><label class="flbl">Organization</label><select class="sel" id="nb-o"><option>OFFWCOD</option><option>OFFWSD</option></select></div>
+        <div><label class="flbl">Field</label><select class="sel" id="nb-f">${fOpts()}</select></div>
+        <div><label class="flbl">Icon</label><select class="sel" id="nb-i"><option>🚢</option><option>⚓</option><option>⛵</option><option>🛳</option><option>🔧</option></select></div>
+      </div>
+      <button class="btn-pri" onclick="addBarge()">Add Barge</button>
+    </div>
+    ${orgSec("OFFWCOD",cod)}${orgSec("OFFWSD",wsd)}
+  </div>`;
+  document.getElementById("v1").innerHTML=html;
+}
+function orgSec(org,list){
+  const cls=org==="OFFWCOD"?"cod":"wsd";
+  const desc=org==="OFFWCOD"?"Offshore Well Completion Operations Dept.":"Offshore Well Services Dept.";
+  return `<div style="margin-bottom:24px">
+    <div class="org-hdr ${cls}"><div><div class="org-name">${org}</div><div style="font-size:11px;color:var(--muted);margin-top:2px">${desc}</div></div><div class="org-cnt">${list.length}</div></div>
+    <div class="bgrid">${list.map(b=>bCard(b)).join("")}</div>
+  </div>`;
+}
+function bCard(b){
+  const c=b.org==="OFFWCOD"?"var(--offwcod)":"var(--offwsd)";
+  const i=barges.indexOf(b);
+  return `<div class="bcard" style="--bc:${c}">
+    <div class="bhdr">
+      <div class="bico" style="background:color-mix(in srgb,${c} 15%,transparent)">${b.icon}</div>
+      <div><div class="bname">${b.id}</div><div class="bid">${b.org}</div></div>
+      <button class="btn-danger" style="margin-left:auto" onclick="removeBarge(${i})">✕</button>
+    </div>
+    <div class="bbody">
+      <div class="brow"><span class="blbl">Field</span><select class="sel" style="font-size:11px" onchange="updBarge(${i},'field',this.value)">${fOpts(b.field)}</select></div>
+      <div class="brow" style="margin-bottom:0"><span class="blbl">Org</span>
+        <div style="display:flex;gap:5px;flex:1">
+          <button class="opill${b.org==="OFFWCOD"?" sc":""}" onclick="updBarge(${i},'org','OFFWCOD')">OFFWCOD</button>
+          <button class="opill${b.org==="OFFWSD"?" sw":""}"  onclick="updBarge(${i},'org','OFFWSD')">OFFWSD</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function updBarge(i,k,v){barges[i][k]=v;saveAll();renderBarges();}
+function removeBarge(i){if(!confirm(`Remove "${barges[i].id}"?`))return;barges.splice(i,1);saveAll();renderBarges();}
+function addBarge(){
+  const n=document.getElementById("nb-n").value.trim();
+  if(!n){alert("Enter barge name");return;}
+  barges.push({id:n,org:document.getElementById("nb-o").value,field:document.getElementById("nb-f").value,icon:document.getElementById("nb-i").value});
+  document.getElementById("nb-n").value="";
+  saveAll();renderBarges();
+}
+
+// ═══════════════ TAB 2: DAILY REPORT ═══════════════
+function renderReport(){
+  const el=document.getElementById("v2");
+  const dEl=el.querySelector("#rDate")||null;
+  const date=(dEl&&dEl.value)||today();
+  if(!reports[date])reports[date]={};
+  barges.forEach(b=>{if(!reports[date][b.id])reports[date][b.id]={field:b.field,opType:"",workHrs:"",nptEntries:[],notes:""};});
+
+  let totalW=0,totalN=0,nptBarges=0;
+  barges.forEach(b=>{const r=reports[date][b.id]||{};const w=parseFloat(r.workHrs)||0;const n=calcNPT(r.nptEntries);totalW+=w;totalN+=n;if(n>0)nptBarges++;});
+  document.getElementById("hNPT").textContent=fmtH(totalN);
+
+  const summ=`<div class="rsumm">
+    <div class="rscard"><span class="rscard-v" style="color:var(--accent)">${barges.length}</span><div class="rscard-l">Barges</div></div>
+    <div class="rscard"><span class="rscard-v" style="color:var(--green)">${fmtH(totalW)}</span><div class="rscard-l">Work Hours</div></div>
+    <div class="rscard"><span class="rscard-v" style="color:var(--red)">${fmtH(totalN)}</span><div class="rscard-l">Total NPT</div></div>
+    <div class="rscard"><span class="rscard-v" style="color:var(--yellow)">${nptBarges}</span><div class="rscard-l">Barges w/ NPT</div></div>
+    <div class="rscard"><span class="rscard-v" style="color:var(--blue)">${fmtH(Math.max(0,totalW-totalN))}</span><div class="rscard-l">Net Productive</div></div>
+    <div class="rscard"><span class="rscard-v" style="color:var(--slate)">${totalW>0?(totalN/totalW*100).toFixed(1)+"%":"0%"}</span><div class="rscard-l">NPT %</div></div>
+  </div>`;
+
+  const entries=barges.map(b=>{
+    const r=reports[date][b.id];
+    const npt=calcNPT(r.nptEntries);
+    const w=parseFloat(r.workHrs)||0;
+    const orgCls=b.org==="OFFWCOD"?"cod":"wsd";
+    return `<div class="rentry">
+      <div class="rentry-hdr">
+        <span style="font-size:16px">${b.icon}</span>
+        <span style="font-weight:700">${b.id}</span>
+        <span style="font-size:10px;font-family:'IBM Plex Mono',monospace;padding:2px 7px;border-radius:4px;background:color-mix(in srgb,var(--${b.org==="OFFWCOD"?"offwcod":"offwsd"}) 15%,transparent);color:var(--${b.org==="OFFWCOD"?"offwcod":"offwsd"});border:1px solid color-mix(in srgb,var(--${b.org==="OFFWCOD"?"offwcod":"offwsd"}) 35%,transparent)">${b.org}</span>
+        ${npt>0?`<span style="margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--red);font-weight:700">NPT: ${fmtH(npt)}</span>`:`<span style="margin-left:auto;font-size:11px;color:var(--green)">✓ No NPT</span>`}
+      </div>
+      <div class="rentry-body">
+        <div class="rfields">
+          <div><label class="flbl">Field</label><select class="sel" onchange="updR('${b.id}','field',this.value,'${date}')">${fOpts(r.field)}</select></div>
+          <div><label class="flbl">Operation Type</label><input class="inp" value="${r.opType||""}" placeholder="e.g. Tubing Hanger..." onchange="updR('${b.id}','opType',this.value,'${date}')"/></div>
+          <div><label class="flbl">Work Hours (06:00–05:59)</label><input class="inp" type="number" min="0" max="24" step="0.5" value="${r.workHrs||""}" placeholder="e.g. 20.5" onchange="updR('${b.id}','workHrs',this.value,'${date}')"/></div>
+          <div><label class="flbl">Productive Hours</label><div style="padding:6px 10px;background:var(--bg);border:1px solid var(--border);border-radius:7px;font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700;color:${Math.max(0,w-npt)>0?"var(--green)":"var(--muted)"}">${fmtH(Math.max(0,w-npt))}</div></div>
+        </div>
+        <div class="npt-sec">
+          <div style="font-size:10px;color:var(--red);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-weight:700">⏱ NPT — Total: ${fmtH(npt)}</div>
+          ${(r.nptEntries||[]).map((e,i)=>`
+          <div class="npt-row">
+            <div><label class="flbl">From</label><input class="inp" type="time" value="${e.from||""}" onchange="updNPT('${b.id}',${i},'from',this.value,'${date}')"/></div>
+            <div><label class="flbl">To</label><input class="inp" type="time" value="${e.to||""}" onchange="updNPT('${b.id}',${i},'to',this.value,'${date}')"/></div>
+            <div><label class="flbl">Reason</label><select class="sel" onchange="updNPT('${b.id}',${i},'reason',this.value,'${date}')">${NPT_REASONS.map(r=>`<option${r===e.reason?" selected":""}>${r}</option>`).join("")}</select></div>
+            <div><label class="flbl">Manual hrs</label><input class="inp" type="number" min="0" max="24" step=".25" value="${e.manual!=null?e.manual:""}" placeholder="Override" onchange="updNPT('${b.id}',${i},'manual',this.value,'${date}')"/></div>
+            <div style="display:flex;align-items:flex-end"><button class="btn-danger" onclick="rmNPT('${b.id}',${i},'${date}')">✕</button></div>
+          </div>`).join("")}
+          <button class="add-npt" onclick="addNPT('${b.id}','${date}')">+ Add NPT Entry</button>
+        </div>
+        <div style="margin-top:9px"><label class="flbl">Notes</label><textarea class="inp" rows="2" onchange="updR('${b.id}','notes',this.value,'${date}')">${r.notes||""}</textarea></div>
+      </div>
+    </div>`;
+  }).join("");
+
+  el.innerHTML=`
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
+      <label class="flbl" style="margin:0">Date</label>
+      <input type="date" id="rDate" value="${date}" style="background:var(--s1);border:1px solid var(--border);border-radius:7px;padding:6px 11px;color:var(--text);font-size:13px;outline:none;cursor:pointer" onchange="renderReport()"/>
+      <span style="font-size:11px;color:var(--muted)">Period: 06:00 → 05:59</span>
+      <button class="btn-pri" style="margin-left:auto" onclick="copyReport()">📋 Copy Summary</button>
+    </div>
+    ${summ}${entries}`;
+}
+function updR(bid,k,v,date){if(!reports[date])reports[date]={};if(!reports[date][bid])reports[date][bid]={field:"",opType:"",workHrs:"",nptEntries:[],notes:""};reports[date][bid][k]=v;saveAll();}
+function updNPT(bid,i,k,v,date){reports[date][bid].nptEntries[i][k]=v;saveAll();renderReport();}
+function addNPT(bid,date){reports[date][bid].nptEntries.push({from:"",to:"",reason:"—",manual:""});saveAll();renderReport();}
+function rmNPT(bid,i,date){reports[date][bid].nptEntries.splice(i,1);saveAll();renderReport();}
+function copyReport(){
+  const date=document.getElementById("rDate")?document.getElementById("rDate").value:today();
+  let lines=[`MORNING REPORT — ${date} (06:00–05:59)`,`${"─".repeat(48)}`];
+  barges.forEach(b=>{
+    const r=reports[date]&&reports[date][b.id]||{};
+    const npt=calcNPT(r.nptEntries||[]);const w=parseFloat(r.workHrs)||0;
+    lines.push(`\n${b.icon} ${b.id} [${b.org}]`);
+    lines.push(`  Field: ${r.field||"—"}  |  Op: ${r.opType||"—"}`);
+    lines.push(`  Work: ${w}h  |  NPT: ${fmtH(npt)}  |  Productive: ${fmtH(Math.max(0,w-npt))}`);
+    (r.nptEntries||[]).forEach(e=>lines.push(`  ⚠ NPT: ${e.manual?e.manual+"h":(e.from||"?")+"–"+(e.to||"?")} — ${e.reason||"—"}`));
+    if(r.notes)lines.push(`  Notes: ${r.notes}`);
+  });
+  navigator.clipboard.writeText(lines.join("\n")).then(()=>toast("✓ Copied!"));
+}
+
+// ═══════════════ TAB 3: ANNUAL PLAN ═══════════════
+let planMeta=null;
+function renderAnnPlan(){
+  const year=new Date().getFullYear();
+  if(!annPlan[year])annPlan[year]={};
+  const weeks=getWeeks(year);
+  let html=`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
+    <span style="font-size:13px;font-weight:700;color:var(--yellow)">📅 Annual Plan — ${year}</span>
+    <select class="sel" id="planOrgF" style="width:130px" onchange="renderAnnPlan()"><option value="all">All Barges</option><option value="OFFWCOD">OFFWCOD</option><option value="OFFWSD">OFFWSD</option></select>
+  </div>
+  <div class="plan-wrap"><table class="ptbl"><thead><tr>
+    <th style="position:sticky;left:0;z-index:3;background:var(--s2)">Barge</th>
+    ${weeks.map(w=>`<th class="wk-th" style="min-width:110px">W${w.wk}<br><span style="font-size:8px;font-weight:400;color:var(--muted2)">${drs(w.s,w.e)}</span></th>`).join("")}
+  </tr></thead><tbody>`;
+  const orgF=(document.getElementById("planOrgF")||{value:"all"}).value;
+  const fb=orgF==="all"?barges:barges.filter(b=>b.org===orgF);
+  fb.forEach(b=>{
+    const oc=b.org==="OFFWCOD"?"cod":"wsd";
+    if(!annPlan[year][b.id])annPlan[year][b.id]={};
+    html+=`<tr><td class="pbn"><div>${b.icon} ${b.id}</div><div class="popill ${oc}">${b.org}</div></td>
+    ${weeks.map(w=>{
+      const c=annPlan[year][b.id][w.wk]||{};
+      const has=c.op||c.field;
+      return `<td class="pcell"><div class="pci${has?" has":""}${c.nptNote?" nf":""}" onclick="openPlanM('${b.id}',${year},${w.wk})">
+        ${c.field&&c.field!=="—"?`<div class="pf-lbl">${c.field}</div>`:""}
+        ${c.op?`<div class="pop-lbl">${c.op}</div>`:""}
+        ${c.nptNote?`<div class="pnpt">⚠NPT</div>`:""}
+      </div></td>`;
+    }).join("")}</tr>`;
+  });
+  html+="</tbody></table></div>";
+  document.getElementById("v3").innerHTML=html;
+  // re-attach select
+  const sel=document.getElementById("planOrgF");
+  if(sel&&orgF) sel.value=orgF;
+}
+function getWeeks(y){
+  const weeks=[];const d=new Date(y,0,1);
+  while(d.getDay()!==1)d.setDate(d.getDate()+1);
+  for(let wk=1;wk<=52;wk++){
+    const s=new Date(d),e=new Date(d);e.setDate(e.getDate()+6);
+    weeks.push({wk,s,e});d.setDate(d.getDate()+7);
+  }
+  return weeks;
+}
+function drs(s,e){const f=d=>`${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}`;return `${f(s)}–${f(e)}`;}
+function openPlanM(bid,y,wk){
+  planMeta={bid,y,wk};
+  if(!annPlan[y])annPlan[y]={};if(!annPlan[y][bid])annPlan[y][bid]={};
+  const c=annPlan[y][bid][wk]||{};
+  document.getElementById("mPlanTitle").textContent=`${bid} — Week ${wk}`;
+  document.getElementById("mPField").innerHTML=fOpts(c.field||"—");
+  document.getElementById("mPOp").value=c.op||"";
+  document.getElementById("mPDate").value=c.date||"";
+  document.getElementById("mPNotes").value=c.notes||"";
+  document.getElementById("mPlan").classList.add("open");
+}
+function savePlanCell(){
+  if(!planMeta)return;
+  const{bid,y,wk}=planMeta;
+  if(!annPlan[y])annPlan[y]={};if(!annPlan[y][bid])annPlan[y][bid]={};
+  annPlan[y][bid][wk]={field:document.getElementById("mPField").value,op:document.getElementById("mPOp").value,date:document.getElementById("mPDate").value,notes:document.getElementById("mPNotes").value};
+  saveAll();closeModal("mPlan");renderAnnPlan();
+}
+function clearPlanCell(){
+  if(!planMeta)return;
+  const{bid,y,wk}=planMeta;
+  if(annPlan[y]&&annPlan[y][bid])delete annPlan[y][bid][wk];
+  saveAll();closeModal("mPlan");renderAnnPlan();
+}
+document.getElementById("mPlan").addEventListener("click",e=>{if(e.target===document.getElementById("mPlan"))closeModal("mPlan");});
+
+// ═══════════════ TAB 4: WELL PLAN ═══════════════
+let wpBarge=null, wpPFIdx=null, wpWellIdx=null, selColor=WELL_COLORS[0], pfSelColor=WELL_COLORS[0];
+
+function renderWellPlan(){
+  const v=document.getElementById("v4");
+  if(!wpBarge&&barges.length>0)wpBarge=barges[0].id;
+  const b=barges.find(x=>x.id===wpBarge)||barges[0];
+  if(!b){v.innerHTML="<p style='padding:30px;color:var(--muted)'>No barges yet.</p>";return;}
+  if(!wellPlan[b.id])wellPlan[b.id]=[];
+  const pfs=wellPlan[b.id];
+
+  const btns=barges.map(bg=>`<button class="wp-barge-btn${bg.id===wpBarge?" active":""}" onclick="setWPBarge('${bg.id}')">${bg.icon} ${bg.id}</button>`).join("");
+
+  let pfHTML=pfs.map((pf,pi)=>{
+    const totalKPI=pf.wells.reduce((s,w)=>s+(parseFloat(w.kpi)||0),0);
+    const wellRows=pf.wells.map((w,wi)=>`
+      <tr>
+        <td><div class="w-color-dot" style="background:${w.color||"#94a3b8"}" title="Click to edit" onclick="openWellM('${b.id}',${pi},${wi})"></div></td>
+        <td style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:700">${w.num||"—"}</td>
+        <td>${w.job||"—"}</td>
+        <td><span class="w-type-badge ${w.type==="Invoice"?"w-type-inv":w.type==="Non invoice"?"w-type-noninv":"w-type-sup"}">${w.type||"Support"}</span></td>
+        <td class="w-kpi" style="color:var(--yellow)">${w.kpi||0}</td>
+        <td class="w-comment">${w.comment||""}</td>
+        <td><button class="btn-sm" onclick="openWellM('${b.id}',${pi},${wi})">Edit</button></td>
+      </tr>`).join("");
+
+    return `<div class="pf-block">
+      <div class="pf-hdr">
+        <div class="w-color-dot" style="background:${pf.pfColor||"#94a3b8"};width:14px;height:14px"></div>
+        <span class="pf-name">${pf.pfName||"Platform"}</span>
+        <span class="pf-field">${pf.pfField||"—"}</span>
+        ${pf.pfComment?`<span class="pf-comment">"${pf.pfComment}"</span>`:""}
+        <div class="pf-actions">
+          <span style="font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace">KPI: <strong style="color:var(--yellow)">${totalKPI.toFixed(1)}d</strong> · ${pf.wells.length} wells</span>
+          <button class="btn-sm" onclick="openPFM('${b.id}',${pi})">Edit PF</button>
+          <button class="btn-sm" onclick="addWellRow('${b.id}',${pi})">+ Well</button>
+        </div>
+      </div>
+      <div class="well-tbl-wrap">
+        <table class="wtbl">
+          <thead><tr><th>Color</th><th>Well #</th><th>Job</th><th>Type</th><th>KPI (days)</th><th>Comment</th><th></th></tr></thead>
+          <tbody>${wellRows}${pf.wells.length===0?`<tr><td colspan="7" style="text-align:center;padding:16px;color:var(--muted)">No wells yet — click "+ Well"</td></tr>`:""}</tbody>
+        </table>
+      </div>
+    </div>`;
+  }).join("");
+
+  v.innerHTML=`
+    <div class="wp-barge-sel">${btns}</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div>
+        <span style="font-size:16px;font-weight:700">${b.icon} ${b.id}</span>
+        <span style="font-size:11px;color:var(--muted);margin-left:8px">${b.org} · ${b.field}</span>
+      </div>
+      <button class="btn-pri" onclick="openPFM('${b.id}',null)">+ Add Platform</button>
+    </div>
+    ${pfHTML}
+    ${pfs.length===0?`<div style="text-align:center;padding:40px;color:var(--muted);border:1px dashed var(--border);border-radius:9px">No platforms yet — click "+ Add Platform"</div>`:""}
+  `;
+}
+function setWPBarge(id){wpBarge=id;renderWellPlan();}
+
+// Platform modal
+let pfModalBid=null,pfModalIdx=null;
+function openPFM(bid,idx){
+  pfModalBid=bid;pfModalIdx=idx;
+  const pf=idx!==null&&wellPlan[bid]?wellPlan[bid][idx]:null;
+  document.getElementById("mPFTitle").textContent=idx!==null?"Edit Platform":"Add Platform";
+  document.getElementById("mPFName").value=pf?pf.pfName:"";
+  document.getElementById("mPFField").innerHTML=fOpts(pf?pf.pfField:"—");
+  document.getElementById("mPFComment").value=pf?pf.pfComment:"";
+  document.getElementById("mPFDel").style.display=idx!==null?"":"none";
+  pfSelColor=pf?pf.pfColor||WELL_COLORS[0]:WELL_COLORS[0];
+  buildColorSwatches("pfColorOpts",pfSelColor,(c,el)=>{pfSelColor=c;document.querySelectorAll("#pfColorOpts .color-opt").forEach(x=>x.classList.remove("sel"));el.classList.add("sel");});
+  document.getElementById("mPF").classList.add("open");
+}
+function savePF(){
+  if(!pfModalBid)return;
+  if(!wellPlan[pfModalBid])wellPlan[pfModalBid]=[];
+  const obj={pfName:document.getElementById("mPFName").value,pfField:document.getElementById("mPFField").value,pfColor:pfSelColor,pfComment:document.getElementById("mPFComment").value,wells:pfModalIdx!==null?wellPlan[pfModalBid][pfModalIdx].wells:[]};
+  if(pfModalIdx!==null)wellPlan[pfModalBid][pfModalIdx]=obj;
+  else wellPlan[pfModalBid].push(obj);
+  saveAll();closeModal("mPF");renderWellPlan();
+}
+function deletePF(){
+  if(pfModalBid&&pfModalIdx!==null){wellPlan[pfModalBid].splice(pfModalIdx,1);saveAll();closeModal("mPF");renderWellPlan();}
+}
+document.getElementById("mPF").addEventListener("click",e=>{if(e.target===document.getElementById("mPF"))closeModal("mPF");});
+
+// Well modal
+let wellModalBid=null,wellModalPi=null,wellModalWi=null;
+function openWellM(bid,pi,wi){
+  wellModalBid=bid;wellModalPi=pi;wellModalWi=wi;
+  const w=wellPlan[bid][pi].wells[wi];
+  document.getElementById("mWellTitle").textContent=`Well — ${wellPlan[bid][pi].pfName}`;
+  document.getElementById("mWNum").value=w.num||"";
+  document.getElementById("mWJob").value=w.job||"";
+  document.getElementById("mWType").value=w.type||"Support";
+  document.getElementById("mWKPI").value=w.kpi||"";
+  document.getElementById("mWComment").value=w.comment||"";
+  selColor=w.color||WELL_COLORS[0];
+  buildColorSwatches("colorOpts",selColor,(c,el)=>{selColor=c;document.querySelectorAll("#colorOpts .color-opt").forEach(x=>x.classList.remove("sel"));el.classList.add("sel");});
+  document.getElementById("mWell").classList.add("open");
+}
+function addWellRow(bid,pi){
+  if(!wellPlan[bid])wellPlan[bid]=[];
+  wellPlan[bid][pi].wells.push({num:"",job:"",type:"Support",kpi:1,color:WELL_COLORS[0],comment:""});
+  saveAll();
+  openWellM(bid,pi,wellPlan[bid][pi].wells.length-1);
+}
+function saveWell(){
+  wellPlan[wellModalBid][wellModalPi].wells[wellModalWi]={num:document.getElementById("mWNum").value,job:document.getElementById("mWJob").value,type:document.getElementById("mWType").value,kpi:parseFloat(document.getElementById("mWKPI").value)||0,color:selColor,comment:document.getElementById("mWComment").value};
+  saveAll();closeModal("mWell");renderWellPlan();
+}
+function deleteWell(){
+  wellPlan[wellModalBid][wellModalPi].wells.splice(wellModalWi,1);
+  saveAll();closeModal("mWell");renderWellPlan();
+}
+document.getElementById("mWell").addEventListener("click",e=>{if(e.target===document.getElementById("mWell"))closeModal("mWell");});
+
+// ═══════════════ TAB 5: HEADCOUNT ═══════════════
+let hcYear=new Date().getFullYear(), hcMonth=new Date().getMonth();
+let personMeta=null;
+
+function renderHeadcount(){
+  const v=document.getElementById("v5");
+  const mk=`${hcYear}-${hcMonth}`;
+  if(!headcount[mk])headcount[mk]={};
+  barges.forEach(b=>{if(!headcount[mk][b.id])headcount[mk][b.id]={aramco:[],marine:[],service:[]};});
+
+  // totals
+  let totA=0,totM=0,totS=0;
+  barges.forEach(b=>{const d=headcount[mk][b.id]||{};totA+=(d.aramco||[]).length;totM+=(d.marine||[]).length;totS+=(d.service||[]).length;});
+  const tot=totA+totM+totS;
+
+  const accessBanner=accessLevel==="limited"?`
+    <div class="access-banner">
+      <span>🔒</span>
+      <span>Limited view — you can see your assigned barge only. </span>
+      <button class="btn-sm" style="margin-left:auto" onclick="requestAccess()">🔑 Manager Access</button>
+    </div>`:`
+    <div class="access-banner" style="border-color:color-mix(in srgb,var(--green) 30%,transparent);background:color-mix(in srgb,var(--green) 8%,transparent)">
+      <span>✅</span><span style="color:var(--green)">Full manager access active</span>
+      <button class="btn-sm" style="margin-left:auto" onclick="revokeAccess()">Lock</button>
+    </div>`;
+
+  const monthBtns=MONTHS.map((m,i)=>`<button class="hc-month-btn${i===hcMonth?" active":""}" onclick="setHCMonth(${i})">${m}</button>`).join("");
+
+  const summ=`<div class="hc-summary">
+    <div class="hcs"><span class="hcs-v" style="color:var(--accent)">${tot}</span><div class="hcs-l">Total Headcount</div></div>
+    <div class="hcs"><span class="hcs-v" style="color:var(--offwcod)">${totA}</span><div class="hcs-l">Aramco</div></div>
+    <div class="hcs"><span class="hcs-v" style="color:var(--blue)">${totM}</span><div class="hcs-l">Marine</div></div>
+    <div class="hcs"><span class="hcs-v" style="color:var(--purple)">${totS}</span><div class="hcs-l">Service Co.</div></div>
+    <div class="hcs"><span class="hcs-v" style="color:var(--yellow)">${barges.length}</span><div class="hcs-l">Barges</div></div>
+  </div>`;
+
+  // per-barge
+  const showAll = accessLevel==="full";
+  const myBarge = barges[0]; // In real scenario, tie to login
+  const visibleBarges = showAll ? barges : [myBarge].filter(Boolean);
+
+  const bargeBlocks=visibleBarges.map(b=>{
+    const d=headcount[mk][b.id]||{aramco:[],marine:[],service:[]};
+    const orgC=b.org==="OFFWCOD"?"var(--offwcod)":"var(--offwsd)";
+    const total=(d.aramco||[]).length+(d.marine||[]).length+(d.service||[]).length;
+
+    const catBlock=(cat,color,label)=>{
+      const persons=d[cat]||[];
+      return `<div class="hc-cat">
+        <div class="hc-cat-title" style="color:${color}">${label} (${persons.length})</div>
+        ${persons.map((p,i)=>`<div class="hc-person-row">
+          <div style="flex:1;font-size:12px">${p.name||"—"}${p.company?` <span style="font-size:10px;color:var(--muted)">(${p.company})</span>`:""}</div>
+          <div style="font-size:10px;color:var(--muted);width:80px;text-align:right">${p.role||""}</div>
+          <button class="btn-sm" style="flex-shrink:0" onclick="openPersonM('${b.id}','${cat}',${i},'${mk}')">✏</button>
+        </div>`).join("")}
+        <div class="hc-total-row">
+          <span class="hc-total-lbl">Total ${label}</span>
+          <span class="hc-total-v" style="color:${color};margin-left:auto">${persons.length}</span>
+        </div>
+        <button class="btn-sm" style="width:100%;margin-top:6px" onclick="openPersonM('${b.id}','${cat}',null,'${mk}')">+ Add Person</button>
+      </div>`;
+    };
+
+    return `<div class="hc-barge">
+      <div class="hc-barge-hdr">
+        <span style="font-size:16px">${b.icon}</span>
+        <span style="font-weight:700">${b.id}</span>
+        <span style="font-size:10px;font-family:'IBM Plex Mono',monospace;padding:2px 6px;border-radius:4px;background:color-mix(in srgb,${orgC} 15%,transparent);color:${orgC};border:1px solid color-mix(in srgb,${orgC} 35%,transparent)">${b.org}</span>
+        <span style="margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700;color:var(--accent)">${total} pax</span>
+      </div>
+      <div class="hc-barge-body">
+        <div class="hc-grid">
+          ${catBlock("aramco","var(--offwcod)","Aramco")}
+          ${catBlock("marine","var(--blue)","Marine")}
+          ${catBlock("service","var(--purple)","Service Co.")}
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+
+  v.innerHTML=`
+    ${accessBanner}
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
+      <span style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px">Month</span>
+      <div style=
+    ${summ}${bargeBlocks}
+  `;
+}
+
+function setHCMonth(m){hcMonth=m;renderHeadcount();}
+
+let personBid=null,personCat=null,personIdx=null,personMK=null;
+function openPersonM(bid,cat,idx,mk){
+  personBid=bid;personCat=cat;personIdx=idx;personMK=mk;
+  const p=idx!==null&&headcount[mk]&&headcount[mk][bid]?headcount[mk][bid][cat][idx]:null;
+  document.getElementById("mPName").value=p?p.name:"";
+  document.getElementById("mPCat").value=cat;
+  document.getElementById("mPRole").value=p?p.role:"";
+  document.getElementById("mPCompany").value=p?p.company||"":"";
+  document.getElementById("mPersonDel").style.display=idx!==null?"":"none";
+  document.getElementById("mPerson").classList.add("open");
+}
+function savePerson(){
+  if(!personBid)return;
+  if(!headcount[personMK])headcount[personMK]={};
+  if(!headcount[personMK][personBid])headcount[personMK][personBid]={aramco:[],marine:[],service:[]};
+  const obj={name:document.getElementById("mPName").value,role:document.getElementById("mPRole").value,company:document.getElementById("mPCompany").value};
+  const cat=document.getElementById("mPCat").value;
+  if(personIdx!==null)headcount[personMK][personBid][cat][personIdx]=obj;
+  else headcount[personMK][personBid][cat].push(obj);
+  saveAll();closeModal("mPerson");renderHeadcount();
+}
+function deletePerson(){
+  headcount[personMK][personBid][personCat].splice(personIdx,1);
+  saveAll();closeModal("mPerson");renderHeadcount();
+}
+document.getElementById("mPerson").addEventListener("click",e=>{if(e.target===document.getElementById("mPerson"))closeModal("mPerson");});
+
+function requestAccess(){
+  const pin=prompt("Enter manager PIN:");
+  if(pin==="1234"){accessLevel="full";localStorage.setItem("hub_access","full");renderHeadcount();}
+  else if(pin!==null)alert("Incorrect PIN.");
+}
+function revokeAccess(){accessLevel="limited";localStorage.setItem("hub_access","limited");renderHeadcount();}
+
+// INIT
+renderTasks();
+updateHeader();
+</script>
+</body>
+</html>
